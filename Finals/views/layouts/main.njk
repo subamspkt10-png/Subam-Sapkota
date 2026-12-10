@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SIMS{% endblock %}</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    {% include "partials/navbar.njk" %}
+
+    <main class="container">
+        {% block mainbody %}
+        {% endblock %}
+    </main>
+
+    <footer>
+        <p>© Sanitation Inventory Management System</p>
+    </footer>
+
+</body>
+</html>

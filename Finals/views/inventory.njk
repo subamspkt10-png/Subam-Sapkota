@@ -1,0 +1,156 @@
+{% extends "layouts/main.njk" %}
+
+{% block title %}Inventory | Sanitation Inventory{% endblock %}
+
+{% block mainbody %}
+
+<h1>Inventory Management</h1>
+<p>View and update physical stock quantities</p>
+
+<div class="section">
+
+    <h2>Current Inventory</h2>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    {% if success %}
+        <p class="success">{{ success }}</p>
+    {% endif %}
+
+    {% if user %}
+
+        <div class="weekly-actions">
+
+            <form action="/inventory/start-week" method="POST">
+                <button type="submit" class="button">
+                    Start Weekly Count
+                </button>
+            </form>
+
+            <form action="/inventory/submit-week" method="POST"
+                  onsubmit="if (!confirm('Have you verified all physical stock quantities?')) return false; this.querySelector('button').disabled = true; return true;">
+
+                <button type="submit" class="button" id="submit-week-button">
+                    Submit Weekly Count
+                </button>
+
+                <span id="weekly-timer"
+                      data-next-submission="{{ nextSubmission }}">
+                </span>
+
+            </form>
+
+        </div>
+
+    {% endif %}
+
+    <div class="table-wrapper">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Product Name</th>
+                    <th>Unit</th>
+                    <th>Minimum Stock</th>
+                    <th>Opening Stock</th>
+                    <th>Current Stock</th>
+                    <th>Used Weekly</th>
+                    <th>Ordering Amount</th>
+                    <th>Status</th>
+                    <th>Update Stock</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for product in products %}
+
+                <tr>
+                    <td>{{ product.productName }}</td>
+                    <td>{{ product.unit }}</td>
+                    <td>{{ product.minimumStock }}</td>
+
+                    <td>
+                        {% if product.weekStart %}
+                            {{ product.openingStock }}
+                        {% else %}
+                            Not Started
+                        {% endif %}
+                    </td>
+
+                    <td class="current-stock">
+                        {{ product.currentStock }}
+                    </td>
+
+                    <td>{{ product.usedWeekly }}</td>
+                    <td>{{ product.orderingAmount }}</td>
+
+                    <td>
+                        {% if product.currentStock == 0 %}
+
+                            <span class="stock-status low-stock">
+                                Out of Stock
+                            </span>
+
+                        {% elif product.currentStock < product.minimumStock %}
+
+                            <span class="stock-status low-stock">
+                                * Order Required
+                            </span>
+
+                        {% else %}
+
+                            <span class="stock-status sufficient-stock">
+                                Sufficient
+                            </span>
+
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if user %}
+
+                            <form action="/inventory/update/{{ product._id }}"
+                                  method="POST" class="stock-form">
+
+                                <input type="number"
+                                       name="currentStock"
+                                       value="{{ product.currentStock }}"
+                                       min="0"
+                                       step="any"
+                                       required>
+
+                                <button type="submit" class="button">
+                                    Update
+                                </button>
+
+                            </form>
+
+                        {% else %}
+
+                            <a href="/login">Login to Update</a>
+
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="9">No products available.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+<script src="/js/inventory.js"></script>
+
+{% endblock %}

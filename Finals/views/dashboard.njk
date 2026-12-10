@@ -1,0 +1,132 @@
+{% extends "layouts/main.njk" %}
+
+{% block title %}Dashboard | Sanitation Inventory{% endblock %}
+
+{% block mainbody %}
+
+<div class="modern-dashboard">
+
+    <div class="dashboard-heading">
+        <h1>Inventory Dashboard</h1>
+        <p>Sanitation Storage Management System</p>
+    </div>
+
+    <div class="dashboard-grid">
+
+        <div class="stat-card total-card">
+            <h3>Total Products</h3>
+            <h2>{{ totalProducts }}</h2>
+            <p>Registered inventory products</p>
+        </div>
+
+        <div class="stat-card sufficient-card">
+            <h3>Sufficient Stock</h3>
+            <h2>{{ sufficientStock }}</h2>
+            <p>Products with adequate stock</p>
+        </div>
+
+        <div class="stat-card warning-card">
+            <h3>Low Stock</h3>
+            <h2>{{ lowStock }}</h2>
+            <p>Products requiring attention</p>
+        </div>
+
+        <div class="stat-card danger-card">
+            <h3>Out of Stock</h3>
+            <h2>{{ outOfStock }}</h2>
+            <p>Products currently unavailable</p>
+        </div>
+
+    </div>
+
+    <div class="dashboard-panel">
+
+        <h2>Stock Overview</h2>
+        <p>Current inventory distribution</p>
+
+        {% if totalProducts > 0 %}
+
+            <div class="stock-chart">
+
+                <div class="chart-sufficient"
+                     style="width: {{ sufficientStock / totalProducts * 100 }}%">
+                </div>
+
+                <div class="chart-low"
+                     style="width: {{ lowStock / totalProducts * 100 }}%">
+                </div>
+
+                <div class="chart-empty"
+                     style="width: {{ outOfStock / totalProducts * 100 }}%">
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <p>No inventory data available.</p>
+
+        {% endif %}
+
+        <div class="chart-legend">
+
+            <span class="legend-green">
+                Sufficient: {{ sufficientStock }}
+            </span>
+
+            <span class="legend-orange">
+                Low Stock: {{ lowStock }}
+            </span>
+
+            <span class="legend-red">
+                Out of Stock: {{ outOfStock }}
+            </span>
+
+        </div>
+
+    </div>
+
+    <div class="dashboard-panel">
+
+        <h2>Quick Actions</h2>
+        <p>Access inventory management features</p>
+
+        <div class="quick-actions-grid">
+
+            <a href="/inventory" class="action-card">
+                <h3>Perform Inventory</h3>
+                <p>View and update stock quantities</p>
+            </a>
+
+            <a href="/products" class="action-card">
+                <h3>Manage Products</h3>
+                <p>View and register products</p>
+            </a>
+
+            <a href="/deliveries" class="action-card">
+                <h3>Receive Supplies</h3>
+                <p>Record incoming deliveries</p>
+            </a>
+
+            <a href="/orders" class="action-card">
+                <h3>View Ordering List</h3>
+                <p>Manage inventory orders</p>
+            </a>
+
+            <a href="/history" class="action-card">
+                <h3>Inventory History</h3>
+                <p>Review weekly consumption</p>
+            </a>
+
+            <a href="/reports" class="action-card">
+                <h3>Inventory Reports</h3>
+                <p>View and download reports</p>
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

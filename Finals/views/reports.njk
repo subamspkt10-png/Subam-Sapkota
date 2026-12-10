@@ -1,0 +1,88 @@
+{% extends "layouts/main.njk" %}
+
+{% block title %}Reports | Sanitation Inventory{% endblock %}
+
+{% block mainbody %}
+
+<h1>Inventory Reports</h1>
+<p>View and download sanitation inventory reports</p>
+
+<div class="section">
+
+    <h2>Inventory Summary</h2>
+
+    <p>Total Products: {{ totalProducts }}</p>
+    <p>Products Below Minimum: {{ lowStockProducts.length }}</p>
+    <p>Pending Orders: {{ pendingOrders }}</p>
+    <p>Orders Awaiting Delivery: {{ orderedProducts }}</p>
+
+</div>
+
+<div class="section">
+
+    <h2>Inventory Report</h2>
+
+    {% if user %}
+        <a href="/reports/download" class="button">
+            Download CSV
+        </a>
+    {% else %}
+        <a href="/login">Login to Download Report</a>
+    {% endif %}
+
+    <div class="table-wrapper">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Product Name</th>
+                    <th>Unit</th>
+                    <th>Minimum Stock</th>
+                    <th>Current Stock</th>
+                    <th>Used Weekly</th>
+                    <th>Ordering Amount</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for product in products %}
+
+                <tr>
+                    <td>{{ product.productName }}</td>
+                    <td>{{ product.unit }}</td>
+                    <td>{{ product.minimumStock }}</td>
+                    <td>{{ product.currentStock }}</td>
+                    <td>{{ product.usedWeekly }}</td>
+                    <td>{{ product.orderingAmount }}</td>
+
+                    <td>
+                        {% if product.currentStock < product.minimumStock %}
+                            <span class="low-stock">
+                                * Order Required
+                            </span>
+                        {% else %}
+                            <span class="sufficient-stock">
+                                Sufficient
+                            </span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="7">No products available.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

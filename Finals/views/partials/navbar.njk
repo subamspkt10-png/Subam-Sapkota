@@ -1,0 +1,32 @@
+<nav class="navbar">
+    <div class="logo">
+        <a href="/">Sanitation Inventory</a>
+    </div>
+
+    <div class="nav-links">
+        <a href="/">Dashboard</a>
+        <a href="/inventory">Inventory</a>
+        <a href="/products">Products</a>
+        <a href="/deliveries">Deliveries</a>
+        <a href="/orders">Orders</a>
+        <a href="/history">History</a>
+        <a href="/reports">Reports</a>
+
+        {% if user %}
+
+            <span class="user-name">{{ user.fullName }}</span>
+
+            <form action="/logout" method="POST" class="logout-form">
+                <button type="submit" class="logout-button">
+                    Logout
+                </button>
+            </form>
+
+        {% else %}
+
+            <a href="/login">Login</a>
+
+        {% endif %}
+
+    </div>
+</nav>

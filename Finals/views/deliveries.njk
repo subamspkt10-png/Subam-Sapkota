@@ -1,0 +1,113 @@
+{% extends "layouts/main.njk" %}
+
+{% block title %}Deliveries | Sanitation Inventory{% endblock %}
+
+{% block mainbody %}
+
+<h1>Delivery Management</h1>
+<p>Record incoming sanitation supplies and view delivery history</p>
+
+<div class="section">
+
+    <h2>Record New Delivery</h2>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    {% if user %}
+
+    <form action="/deliveries/add" method="POST">
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Product Name</label>
+
+                <select name="product" required>
+                    <option value="">Select Product</option>
+
+                    {% for product in products %}
+                        <option value="{{ product._id }}">
+                            {{ product.productName }} ({{ product.unit }})
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Received Quantity</label>
+                <input type="number" name="receivedQuantity"
+                       min="0.01" step="any" required>
+            </div>
+
+            <div class="form-group">
+                <label>Received By</label>
+                <input type="text" value="{{ user.fullName }}" readonly>
+            </div>
+
+        </div>
+
+        <button type="submit" class="button">
+            Record Delivery
+        </button>
+
+    </form>
+
+    {% else %}
+
+        <p>Please log in to record a delivery.</p>
+        <a href="/login" class="button">Login</a>
+
+    {% endif %}
+
+</div>
+
+<div class="section">
+
+    <h2>Delivery History</h2>
+
+    <div class="table-wrapper">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Product Name</th>
+                    <th>Received Quantity</th>
+                    <th>Previous Stock</th>
+                    <th>Updated Stock</th>
+                    <th>Received By</th>
+                    <th>Delivery Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for delivery in deliveries %}
+
+                <tr>
+                    <td>{{ delivery.product.productName }}</td>
+                    <td>{{ delivery.receivedQuantity }} {{ delivery.product.unit }}</td>
+                    <td>{{ delivery.previousStock }}</td>
+                    <td>{{ delivery.updatedStock }}</td>
+                    <td>{{ delivery.receivedBy.fullName }}</td>
+                    <td>{{ delivery.formattedDate }}</td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6">No deliveries recorded.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

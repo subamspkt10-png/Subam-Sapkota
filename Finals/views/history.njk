@@ -1,0 +1,64 @@
+{% extends "layouts/main.njk" %}
+
+{% block title %}History | Sanitation Inventory{% endblock %}
+
+{% block mainbody %}
+
+<h1>Inventory History</h1>
+<p>View previous inventory counts and weekly consumption records</p>
+
+<div class="section">
+
+    <h2>Weekly Inventory Records</h2>
+
+    <div class="table-wrapper">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Product Name</th>
+                    <th>Unit</th>
+                    <th>Opening Stock</th>
+                    <th>Received Stock</th>
+                    <th>Closing Stock</th>
+                    <th>Used Weekly</th>
+                    <th>Period Start</th>
+                    <th>Period End</th>
+                    <th>Counted By</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for record in records %}
+
+                <tr>
+                    <td>{{ record.product.productName }}</td>
+                    <td>{{ record.product.unit }}</td>
+                    <td>{{ record.openingStock }}</td>
+                    <td>{{ record.receivedStock }}</td>
+                    <td>{{ record.closingStock }}</td>
+                    <td>{{ record.usedWeekly }}</td>
+                    <td>{{ record.startDate }}</td>
+                    <td>{{ record.endDate }}</td>
+                    <td>{{ record.countedBy.fullName }}</td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="9">
+                        No inventory records available.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

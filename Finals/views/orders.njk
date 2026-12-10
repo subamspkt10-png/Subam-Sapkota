@@ -1,0 +1,162 @@
+{% extends "layouts/main.njk" %}
+
+{% block title %}Orders | Sanitation Inventory{% endblock %}
+
+{% block mainbody %}
+
+<h1>Order Management</h1>
+<p>Manage supply orders and low-stock products</p>
+
+<div class="section">
+
+    <h2>Recommended Orders</h2>
+
+    <div class="table-wrapper">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Product Name</th>
+                    <th>Unit</th>
+                    <th>Minimum Stock</th>
+                    <th>Current Stock</th>
+                    <th>Ordering Amount</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for product in recommendedProducts %}
+
+                <tr>
+                    <td>{{ product.productName }}</td>
+                    <td>{{ product.unit }}</td>
+                    <td>{{ product.minimumStock }}</td>
+
+                    <td class="low-stock">
+                        {{ product.currentStock }}
+                    </td>
+
+                    <td>{{ product.orderingAmount }}</td>
+
+                    <td>
+                        {% if user %}
+
+                            <form action="/orders/create/{{ product._id }}"
+                                  method="POST">
+
+                                <button type="submit" class="button">
+                                    Create Order
+                                </button>
+
+                            </form>
+
+                        {% else %}
+
+                            <a href="/login">Login to Order</a>
+
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6">No new orders required.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+<div class="section">
+
+    <h2>Order History</h2>
+
+    <div class="table-wrapper">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Product Name</th>
+                    <th>Order Quantity</th>
+                    <th>Requested By</th>
+                    <th>Order Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for order in orders %}
+
+                <tr>
+                    <td>{{ order.product.productName }}</td>
+                    <td>{{ order.orderQuantity }}</td>
+                    <td>{{ order.requestedBy.fullName }}</td>
+                    <td>{{ order.orderDate }}</td>
+                    <td>{{ order.status }}</td>
+                    <td>
+    {% if user %}
+
+        {% if order.status == "Pending" %}
+
+            <form action="/orders/ordered/{{ order._id }}"
+                  method="POST">
+                <button type="submit" class="button">
+                    Mark as Ordered
+                </button>
+            </form>
+
+        {% endif %}
+
+        {% if order.status == "Pending" or order.status == "Ordered" %}
+
+            <form action="/orders/cancel/{{ order._id }}"
+                  method="POST">
+                <button type="submit" class="button">
+                    Cancel Order
+                </button>
+            </form>
+
+        {% endif %}
+     {% if order.status == "Ordered" %}
+
+    <form action="/orders/receive/{{ order._id }}"
+          method="POST"
+          onsubmit="return confirm('Have you received the full order quantity?');">
+
+        <button type="submit" class="button">
+            Receive Order
+        </button>
+
+    </form>
+
+{% endif %}
+
+    {% endif %}
+</td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="5">No orders recorded.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}
