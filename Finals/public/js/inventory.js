@@ -1,5 +1,10 @@
+/**
+Name: Subam Sapkota
+Student Id:3182593
+Final Project
+ */
 document.addEventListener("DOMContentLoaded", () => {
-
+//selecting inventory stock update forms
     const forms = document.querySelectorAll(".stock-form");
 
     forms.forEach(form => {
@@ -13,8 +18,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
             button.disabled = true;
             button.textContent = "Updating...";
-
             try {
+//sending AJAX request to update inventory
                 const response = await fetch(form.action, {
                     method: "POST",
                     headers: {
@@ -36,7 +41,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (!response.ok) {
                     throw new Error(data.error || "Update failed");
                 }
-
+//update stock quantity
                 const row = form.closest("tr");
 
                 row.querySelector(".current-stock").textContent =
@@ -51,7 +56,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     : "stock-status sufficient-stock";
 
                 button.textContent = "Updated";
-
+//handling error and restoring update button
             } catch (error) {
                 alert(error.message);
                 button.textContent = "Update";
@@ -60,7 +65,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
     });
-
+//initialize weekly inventory countdown
     const timer = document.getElementById("weekly-timer");
     const submitButton = document.getElementById("submit-week-button");
 
@@ -81,7 +86,7 @@ document.addEventListener("DOMContentLoaded", () => {
         submitButton.disabled = true;
         return;
     }
-
+//control submission button and remaining time
     function updateTimer() {
 
         const remaining = Math.max(
@@ -110,7 +115,7 @@ document.addEventListener("DOMContentLoaded", () => {
             clearInterval(interval);
         }
     }
-
+//updates countdown
     const interval = setInterval(updateTimer, 1000);
 
     updateTimer();

@@ -1,3 +1,9 @@
+/**
+Name: Subam Sapkota
+Student Id:3182593
+Final Project
+ */
+//importing modules and database models
 require("dotenv").config();
 const mongoose = require("mongoose");
 const express = require("express");
@@ -12,15 +18,15 @@ const requireAuth = require("./middleware/auth");
 const Delivery = require("./models/Delivery");
 const InventoryRecord = require("./models/InventoryRecord");
 const Order = require("./models/Order");
-
+//express server
 const app = express();
 app.set("trust proxy", 1);
 const PORT = process.env.PORT || 3001;
-
+//middleware for static files and http 
 app.use(express.static(path.join(__dirname, "public")));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
-
+//mongoDB session management
 app.use(session({
     secret: process.env.SESSION_SECRET,
     resave: false,
@@ -36,19 +42,19 @@ app.use(session({
         maxAge: 1000 * 60 * 60 * 8
     }
 }));
-
+//user session information 
 app.use((req, res, next) => {
     res.locals.user = req.session.user || null;
     next();
 });
-
+//nunjuck template
 nunjucks.configure("views", {
     autoescape: true,
     express: app
 });
 
 app.set("view engine", "njk");
-
+//for submitting weekly count
 function getNextSubmission(products) {
     const startedProducts = products.filter(product =>
         product.weekStart
@@ -60,8 +66,8 @@ function getNextSubmission(products) {
         ))
         : 0;
 }
-
-app.get("/", requireAuth, async (req, res, next) => {
+//dashboard segment
+app.get("/", async (req, res, next) => {
     try {
         const products = await Product.find({
             isActive: { $ne: false }
@@ -94,8 +100,8 @@ app.get("/", requireAuth, async (req, res, next) => {
         next(error);
     }
 });
-
-app.get("/products", requireAuth, async (req, res, next) => {    try {
+//it displays items available
+app.get("/products", async (req, res, next) => {    try {
         const products = await Product.find({
             isActive: { $ne: false }
         }).sort({
@@ -110,7 +116,7 @@ app.get("/products", requireAuth, async (req, res, next) => {    try {
         next(error);
     }
 });
-
+//handles new added products and need authentication to add products
 app.post("/products/add", requireAuth, async (req, res, next) => {
     try {
         const product = new Product({
@@ -150,7 +156,7 @@ app.post("/products/add", requireAuth, async (req, res, next) => {
         }
     }
 });
-
+//handles remove product and need authentication to remove
 app.post("/products/remove/:id", requireAuth, async (req, res, next) => {
     try {
         if (req.session.user.role !== "supervisor") {
@@ -203,8 +209,8 @@ app.post("/products/remove/:id", requireAuth, async (req, res, next) => {
         next(error);
     }
 });
-
-app.get("/inventory", requireAuth, async (req, res, next) => {    try {
+//display our current inventory 
+app.get("/inventory", async (req, res, next) => {    try {
         const products = await Product.find({
             isActive: { $ne: false }
         }).sort({
@@ -225,7 +231,7 @@ app.get("/inventory", requireAuth, async (req, res, next) => {    try {
         next(error);
     }
 });
-
+//handles update inventory and require authentication to update inventory
 app.post("/inventory/update/:id", requireAuth, async (req, res, next) => {
     const isAjax = req.get("Accept") === "application/json";
 
@@ -331,7 +337,7 @@ app.post("/inventory/update/:id", requireAuth, async (req, res, next) => {
         next(error);
     }
 });
-
+//login page
 app.get("/login", (req, res) => {
     if (req.session.user) {
         return res.redirect("/");
@@ -339,7 +345,7 @@ app.get("/login", (req, res) => {
 
     res.render("login.njk");
 });
-
+//user authentication using bcrypt and session
 app.post("/login", async (req, res, next) => {
     try {
         const { username, password } = req.body;
@@ -389,7 +395,7 @@ app.post("/login", async (req, res, next) => {
         next(error);
     }
 });
-
+//handles user logout and session
 app.post("/logout", (req, res, next) => {
     req.session.destroy(error => {
         if (error) {
@@ -397,11 +403,11 @@ app.post("/logout", (req, res, next) => {
         }
 
         res.clearCookie("connect.sid");
-        res.redirect("/login");
+        res.redirect("/");
     });
 });
-
-app.get("/deliveries", requireAuth, async (req, res, next) => {    try {
+//shows delivery information
+app.get("/deliveries", async (req, res, next) => {    try {
         const products = await Product.find({
             isActive: { $ne: false }
         }).sort({
@@ -433,7 +439,7 @@ app.get("/deliveries", requireAuth, async (req, res, next) => {    try {
         next(error);
     }
 });
-
+//require authentication to recieve delivery and updates inventory
 app.post("/deliveries/add", requireAuth, async (req, res, next) => {
     try {
         const quantity = Number(req.body.receivedQuantity);
@@ -488,7 +494,7 @@ app.post("/deliveries/add", requireAuth, async (req, res, next) => {
         next(error);
     }
 });
-
+//starts the weekly count and need authentication to access it
 app.post("/inventory/start-week", requireAuth, async (req, res, next) => {
     try {
         const products = await Product.find({
@@ -525,7 +531,7 @@ app.post("/inventory/start-week", requireAuth, async (req, res, next) => {
         next(error);
     }
 });
-
+//calculate used/weekly and update inventory
 app.post("/inventory/submit-week", requireAuth, async (req, res, next) => {
     try {
         await mongoose.connection.transaction(async dbSession => {
@@ -630,8 +636,8 @@ app.post("/inventory/submit-week", requireAuth, async (req, res, next) => {
         next(error);
     }
 });
-
-app.get("/orders", requireAuth, async (req, res, next) => {
+//displays the orders and recommend new order for low stock items
+app.get("/orders", async (req, res, next) => {
     try {
         const products = await Product.find({            isActive: { $ne: false }
         }).sort({
@@ -667,7 +673,7 @@ app.get("/orders", requireAuth, async (req, res, next) => {
         next(error);
     }
 });
-
+//create nww order and prevent duplicate orders
 app.post("/orders/create/:id", requireAuth, async (req, res, next) => {
     try {
         if (!mongoose.isValidObjectId(req.params.id)) {
@@ -720,7 +726,7 @@ app.post("/orders/create/:id", requireAuth, async (req, res, next) => {
         next(error);
     }
 });
-
+//update the order status
 app.post("/orders/ordered/:id", requireAuth, async (req, res, next) => {
     try {
         await Order.findOneAndUpdate(
@@ -740,7 +746,7 @@ app.post("/orders/ordered/:id", requireAuth, async (req, res, next) => {
         next(error);
     }
 });
-
+//cancel order
 app.post("/orders/cancel/:id", requireAuth, async (req, res, next) => {
     try {
         await Order.findOneAndUpdate(
@@ -760,7 +766,7 @@ app.post("/orders/cancel/:id", requireAuth, async (req, res, next) => {
         next(error);
     }
 });
-
+//recieve new order and update inventory 
 app.post("/orders/receive/:id", requireAuth, async (req, res, next) => {
     try {
         await mongoose.connection.transaction(async dbSession => {
@@ -812,8 +818,8 @@ app.post("/orders/receive/:id", requireAuth, async (req, res, next) => {
         next(error);
     }
 });
-
-app.get("/history", requireAuth, async (req, res, next) => {    try {
+//displays all history of inventory
+app.get("/history", async (req, res, next) => {    try {
         const records = await InventoryRecord.find()
             .populate("product")
             .populate("countedBy", "fullName")
@@ -838,8 +844,8 @@ app.get("/history", requireAuth, async (req, res, next) => {    try {
         next(error);
     }
 });
-
-app.get("/reports", requireAuth, async (req, res, next) => {    try {
+//generate csv report 
+app.get("/reports", async (req, res, next) => {    try {
         const products = await Product.find({
             isActive: { $ne: false }
         }).sort({
@@ -872,7 +878,7 @@ app.get("/reports", requireAuth, async (req, res, next) => {    try {
         next(error);
     }
 });
-
+//download inventory report in CSV form
 app.get("/reports/download", requireAuth, async (req, res, next) => {
     try {
         const products = await Product.find({
@@ -939,7 +945,7 @@ app.get("/reports/download", requireAuth, async (req, res, next) => {
         next(error);
     }
 });
-
+//ApI end point for website name
 app.get("/api/getName", (req, res) => {
     res.set("Access-Control-Allow-Origin", "*");
 
@@ -947,6 +953,7 @@ app.get("/api/getName", (req, res) => {
         name: "Sanitation Inventory Management System"
     });
 });
+//API end point for website image
 app.get("/api/getImage", (req, res) => {
     res.set("Access-Control-Allow-Origin", "*");
 
@@ -954,11 +961,11 @@ app.get("/api/getImage", (req, res) => {
         path.join(__dirname, "public", "images", "background.jpg")
     );
 });
-
+//custom 404 handler
 app.use((req, res) => {
     res.status(404).render("404.njk");
 });
-
+//custom 500 handler
 app.use((error, req, res, next) => {
     console.error(error);
 
@@ -968,7 +975,7 @@ app.use((error, req, res, next) => {
 
     res.status(500).render("500.njk");
 });
-
+//connection to mongo db and starting our express server
 mongoose.connect(process.env.MONGODB_URI)
     .then(() => {
         console.log("MongoDB connected successfully");

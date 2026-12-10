@@ -1,3 +1,8 @@
+/**
+Name: Subam Sapkota
+Student Id:3182593
+Final Project
+ */
 require("dotenv").config();
 const mongoose = require("mongoose");
 const bcrypt = require("bcrypt");
